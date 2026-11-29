@@ -125,46 +125,11 @@
                     </div>
                 </div>
 
-                {{-- Content Editor --}}
-                <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
-                    <div class="bg-surface-container-low px-space-md py-2 flex flex-wrap items-center gap-1">
-                        <div class="flex items-center bg-surface-container-lowest rounded-lg p-0.5 shadow-sm">
-                            <button onclick="wrapTag('<strong>','</strong>')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="In đậm" type="button"><span class="material-symbols-outlined text-[18px]">format_bold</span></button>
-                            <button onclick="wrapTag('<em>','</em>')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="In nghiêng" type="button"><span class="material-symbols-outlined text-[18px]">format_italic</span></button>
-                            <button onclick="wrapTag('<u>','</u>')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Gạch chân" type="button"><span class="material-symbols-outlined text-[18px]">format_underlined</span></button>
-                        </div>
-                        <div class="flex items-center bg-surface-container-lowest rounded-lg p-0.5 shadow-sm">
-                            <button onclick="wrapTag('\n<h2>','</h2>\n')" class="px-2 h-8 rounded font-label-sm text-label-sm font-bold text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Tiêu đề H2" type="button">H2</button>
-                            <button onclick="wrapTag('\n<h3>','</h3>\n')" class="px-2 h-8 rounded font-label-sm text-label-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Tiêu đề H3" type="button">H3</button>
-                        </div>
-                        <div class="flex items-center bg-surface-container-lowest rounded-lg p-0.5 shadow-sm">
-                            <button onclick="wrapTag('\n<ul>\n  <li>','</li>\n</ul>\n')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Danh sách" type="button"><span class="material-symbols-outlined text-[18px]">format_list_bulleted</span></button>
-                            <button onclick="wrapTag('\n<ol>\n  <li>','</li>\n</ol>\n')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Danh sách số" type="button"><span class="material-symbols-outlined text-[18px]">format_list_numbered</span></button>
-                        </div>
-                        <div class="flex items-center bg-surface-container-lowest rounded-lg p-0.5 shadow-sm">
-                            <button onclick="wrapTag('\n<blockquote>','</blockquote>\n')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Trích dẫn" type="button"><span class="material-symbols-outlined text-[18px]">format_quote</span></button>
-                            <button onclick="wrapTag('\n<pre><code>','</code></pre>\n')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Khối mã" type="button"><span class="material-symbols-outlined text-[18px]">code_blocks</span></button>
-                            <button onclick="wrapTag('<code>','</code>')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Code nội dòng" type="button"><span class="material-symbols-outlined text-[18px]">terminal</span></button>
-                        </div>
-                        <div class="flex items-center bg-surface-container-lowest rounded-lg p-0.5 shadow-sm">
-                            <button onclick="insertLink()" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" title="Chèn liên kết" type="button"><span class="material-symbols-outlined text-[18px]">link</span></button>
-                        </div>
-                    </div>
-
-                    <div class="p-space-lg min-h-[380px] bg-surface-container-lowest flex flex-col">
-                        <textarea name="content" id="editor-body" required rows="14"
-                                  class="w-full flex-grow bg-transparent border-0 text-on-surface font-body-lg text-body-lg placeholder:text-outline outline-none focus:ring-0 resize-y leading-relaxed"
-                                  placeholder="Bắt đầu chia sẻ nội dung bài viết của bạn tại đây (hỗ trợ văn bản thuần hoặc HTML cơ bản như <h2>, <p>, <pre><code>)...">{{ old('content') }}</textarea>
-                    </div>
-
-                    <div class="px-space-md py-space-xs bg-surface-container-low flex flex-wrap items-center justify-between gap-space-xs font-label-sm text-label-sm text-on-surface-variant">
-                        <div class="flex items-center gap-space-md">
-                            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-outline">description</span><span id="editor-word-count">0 từ</span></span>
-                            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-outline">timelapse</span><span id="editor-reading-time">~ 0 phút đọc</span></span>
-                        </div>
-                        <span class="text-outline">Nội dung sẽ được làm sạch HTML tự động</span>
-                    </div>
-                </div>
+                {{-- Content Editor (Chia theo từng phần có dấu + và nút Thêm ảnh) --}}
+                @include('posts.partials.section-builder', [
+                    'initialContent' => old('content', ''),
+                    'textareaId' => 'editor-body',
+                ])
 
                 {{-- Preset Tags Selector (Moved to bottom, admin-defined only) --}}
                 @php
@@ -241,10 +206,6 @@
                                 {{ auth()->user()->name }}
                             </span>
                         </div>
-                        <div class="flex items-center justify-between py-1">
-                            <span class="text-on-surface-variant">Vai trò:</span>
-                            <span class="font-medium text-on-surface">{{ auth()->user()->role_label }}</span>
-                        </div>
                     </div>
 
                     <div class="flex flex-col gap-space-sm pt-space-xs">
@@ -286,22 +247,30 @@
 
 @push('scripts')
 <script>
-    function wrapTag(before, after) {
-        const el = document.getElementById('editor-body');
-        if (!el) return;
-        const start = el.selectionStart, end = el.selectionEnd;
-        const sel = el.value.substring(start, end) || 'nội dung';
-        el.value = el.value.substring(0, start) + before + sel + after + el.value.substring(end);
-        el.focus();
-        el.selectionStart = start + before.length;
-        el.selectionEnd = start + before.length + sel.length;
-        el.dispatchEvent(new Event('input'));
+    function syncEditorToTextarea() {
+        const wysiwyg = document.getElementById('wysiwyg-editor');
+        const hidden = document.getElementById('editor-body');
+        if (!wysiwyg || !hidden) return;
+        hidden.value = wysiwyg.innerHTML.trim();
+        hidden.dispatchEvent(new Event('input'));
+    }
+
+    function execEditorCmd(cmd, val = null) {
+        const wysiwyg = document.getElementById('wysiwyg-editor');
+        if (!wysiwyg) return;
+        wysiwyg.focus({ preventScroll: true });
+        document.execCommand(cmd, false, val);
+        syncEditorToTextarea();
+    }
+
+    function execBlockTag(tag) {
+        execEditorCmd('formatBlock', '<' + tag + '>');
     }
 
     function insertLink() {
         const url = prompt('Nhập đường dẫn URL (https://...):', 'https://');
         if (!url) return;
-        wrapTag(`<a href="${url}" target="_blank">`, '</a>');
+        execEditorCmd('createLink', url);
     }
 
     function togglePresetTag(btn) {
@@ -353,6 +322,9 @@
         syncExcerpt();
 
         const bodyInput = document.getElementById('editor-body');
+        const wysiwyg = document.getElementById('wysiwyg-editor');
+        wysiwyg?.addEventListener('input', syncEditorToTextarea);
+        wysiwyg?.closest('form')?.addEventListener('submit', syncEditorToTextarea);
         const syncWords = () => {
             if (!bodyInput) return;
             const plain = bodyInput.value.replace(/<[^>]+>/g, ' ').trim();

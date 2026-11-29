@@ -29,6 +29,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/dang-nhap', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::get('/dang-ky', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/dang-ky', [AuthController::class, 'register'])->middleware('throttle:10,1');
+
+    Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+    Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 });
 Route::post('/dang-xuat', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
@@ -40,6 +43,7 @@ Route::post('/dang-xuat', [AuthController::class, 'logout'])->middleware('auth')
 */
 Route::middleware('auth')->group(function () {
     Route::get('/viet-bai-moi', [PostController::class, 'create'])->name('posts.create');
+    Route::post('/bai-viet/tai-anh-noi-dung', [PostController::class, 'uploadEditorImage'])->name('posts.uploadImage');
     Route::post('/bai-viet', [PostController::class, 'store'])->name('posts.store');
     Route::get('/bai-viet-cua-toi', [MyPostController::class, 'index'])->name('my.posts');
 
@@ -63,6 +67,35 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/bai-viet/{post}', [PostController::class, 'show'])->name('posts.show');
+
+// Phục vụ tệp ảnh từ storage/app/public khi hosting không hỗ trợ symlink (storage:link)
+Route::get('/storage/{path}', function (string $path) {
+    $clean = str_replace(['..', '\\'], ['', '/'], ltrim($path, '/'));
+    $fullPath = storage_path('app/public/'.$clean);
+    if (! is_file($fullPath) && str_ends_with(strtolower($clean), '.avif')) {
+        $jpgPath = storage_path('app/public/'.substr($clean, 0, -5).'.jpg');
+        if (is_file($jpgPath)) {
+            $fullPath = $jpgPath;
+        }
+    }
+    abort_unless(is_file($fullPath), 404);
+
+    $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+    $mime = match ($ext) {
+        'jpg', 'jpeg', 'jfif' => 'image/jpeg',
+        'png' => 'image/png',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'avif' => 'image/avif',
+        'svg' => 'image/svg+xml',
+        default => 'application/octet-stream',
+    };
+
+    return response(file_get_contents($fullPath), 200, [
+        'Content-Type' => $mime,
+        'Cache-Control' => 'public, max-age=2592000',
+    ]);
+})->where('path', '.*');
 
 /*
 |--------------------------------------------------------------------------

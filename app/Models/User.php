@@ -87,7 +87,19 @@ class User extends Authenticatable
             return null;
         }
 
-        return Str::startsWith($this->avatar, 'images/') ? asset($this->avatar) : Storage::url($this->avatar);
+        $rel = ltrim($this->avatar, '/');
+        if (Str::startsWith($rel, 'images/')) {
+            return asset($rel);
+        }
+
+        if (Str::endsWith($rel, '.avif')) {
+            $jpgRel = Str::replaceLast('.avif', '.jpg', $rel);
+            if (is_file(public_path('storage/'.$jpgRel)) || is_file(storage_path('app/public/'.$jpgRel))) {
+                $rel = $jpgRel;
+            }
+        }
+
+        return asset('storage/'.$rel);
     }
 
     public function getInitialsAttribute(): string

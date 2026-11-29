@@ -80,7 +80,7 @@ class MyBlogFullTest extends TestCase
 
         // Admin login redirects to admin dashboard
         $this->post(route('login'), [
-            'email' => 'admin@myblog.test',
+            'email' => 'admin@gmail.com',
             'password' => 'password',
         ])->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticated();
@@ -88,8 +88,8 @@ class MyBlogFullTest extends TestCase
 
     public function test_member_post_lifecycle_interactions_and_profile(): void
     {
-        $binh = User::where('email', 'binh@myblog.test')->firstOrFail();
-        $admin = User::where('email', 'admin@myblog.test')->firstOrFail();
+        $binh = User::where('email', 'binhtran@gmail.com')->firstOrFail();
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
         $cat = Category::firstOrFail();
 
         $this->actingAs($binh);
@@ -163,8 +163,8 @@ class MyBlogFullTest extends TestCase
 
     public function test_admin_pages_and_moderation_actions(): void
     {
-        $admin = User::where('email', 'admin@myblog.test')->firstOrFail();
-        $binh = User::where('email', 'binh@myblog.test')->firstOrFail();
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
+        $binh = User::where('email', 'binhtran@gmail.com')->firstOrFail();
         $cat = Category::firstOrFail();
 
         $this->actingAs($admin);
@@ -236,9 +236,9 @@ class MyBlogFullTest extends TestCase
 
     public function test_author_can_report_comment_and_admin_can_accept_hide_delete_or_dismiss(): void
     {
-        $binh = User::where('email', 'binh@myblog.test')->firstOrFail();
-        $admin = User::where('email', 'admin@myblog.test')->firstOrFail();
-        $other = User::where('email', 'chau@myblog.test')->firstOrFail();
+        $binh = User::where('email', 'binhtran@gmail.com')->firstOrFail();
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
+        $other = User::where('email', 'chaule0110@gmail.com')->firstOrFail();
 
         $binhPost = Post::published()->where('user_id', $binh->id)->firstOrFail();
 

@@ -65,9 +65,6 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <a class="font-label-md text-label-md text-on-surface font-bold hover:text-primary transition-colors" href="{{ $post->author->profile_url }}">{{ $post->author->name }}</a>
-                                @if ($post->author->isAdmin())
-                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-container-high text-primary">Admin</span>
-                                @endif
                             </div>
                             <div class="flex items-center flex-wrap gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
                                 <time datetime="{{ $post->display_date->toDateString() }}">{{ $post->display_date->format('d/m/Y') }}</time>
@@ -141,22 +138,7 @@
             <article class="lg:col-span-8 flex flex-col space-y-space-lg min-w-0">
                 {{-- Table of Contents Box --}}
                 @if (count($toc) > 0)
-                    <section class="bg-surface-container-low p-space-lg rounded-xl shadow-sm">
-                        <div class="flex items-center gap-space-xs mb-space-sm text-primary">
-                            <span class="material-symbols-outlined text-[22px]">format_list_bulleted</span>
-                            <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Mục lục nội dung</h2>
-                        </div>
-                        <ul class="space-y-space-xs font-body-md text-body-md text-on-surface-variant">
-                            @foreach ($toc as $idx => $item)
-                                <li class="{{ $item['level'] === 3 ? 'pl-5' : '' }}">
-                                    <a class="hover:text-primary transition-colors flex items-center gap-2" href="#{{ $item['id'] }}">
-                                        <span class="text-primary font-semibold text-label-md">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}.</span>
-                                        <span>{{ $item['text'] }}</span>
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </section>
+                    
                 @endif
 
                 {{-- Body Prose --}}
@@ -297,10 +279,12 @@
                                                         </button>
                                                     @endif
                                                 @endif
-                                                @if (auth()->id() === $comment->user_id || auth()->user()->isAdmin())
+                                                @if (auth()->id() === $comment->user_id)
                                                     <button type="button" onclick="toggleBox('edit-form-{{ $comment->id }}')" class="text-primary hover:underline flex items-center gap-0.5">
                                                         <span class="material-symbols-outlined text-[15px]">edit</span>Sửa
                                                     </button>
+                                                @endif
+                                                @if (auth()->id() === $comment->user_id || auth()->user()->isAdmin())
                                                     <form method="POST" action="{{ route('comments.destroy', $comment) }}" onsubmit="return confirm('Xóa bình luận này?')">
                                                         @csrf @method('DELETE')
                                                         <button type="submit" class="text-error hover:underline flex items-center gap-0.5">
@@ -316,7 +300,7 @@
 
                                     {{-- Inline Edit Form --}}
                                     @auth
-                                        @if (auth()->id() === $comment->user_id || auth()->user()->isAdmin())
+                                        @if (auth()->id() === $comment->user_id)
                                             <form id="edit-form-{{ $comment->id }}" method="POST" action="{{ route('comments.update', $comment) }}" class="hidden pt-2 space-y-2">
                                                 @csrf @method('PUT')
                                                 <textarea name="content" rows="2" required class="w-full bg-surface-container-low border-0 rounded-lg p-2.5 text-sm text-on-surface focus:ring-2 focus:ring-primary/40">{{ $comment->content }}</textarea>
@@ -407,7 +391,6 @@
                                     <h3 class="font-label-md text-label-md text-on-surface font-bold truncate">
                                         <a href="{{ $post->author->profile_url }}" class="hover:text-primary">{{ $post->author->name }}</a>
                                     </h3>
-                                    <p class="font-body-sm text-xs text-on-surface-variant">{{ $post->author->role_label }}</p>
                                 </div>
                             </div>
                             @auth
@@ -449,7 +432,7 @@
                     <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-sm">
                         <div class="flex items-center gap-2 text-on-surface">
                             <span class="material-symbols-outlined text-[20px] text-primary">toc</span>
-                            <h3 class="font-label-md text-label-md font-bold uppercase tracking-wider">Mục lục nhanh</h3>
+                            <h3 class="font-label-md text-label-md font-bold uppercase tracking-wider">Mục lục</h3>
                         </div>
                         <nav class="space-y-space-xs text-body-sm font-body-sm text-on-surface-variant">
                             @foreach ($toc as $idx => $item)
@@ -458,9 +441,6 @@
                                 </a>
                             @endforeach
                             @if ($isPublished)
-                                <a class="block py-1 px-2 rounded hover:bg-surface-container hover:text-primary transition-all text-primary font-semibold" href="#binh-luan">
-                                    • Thảo luận &amp; Bình luận ({{ $totalComments }})
-                                </a>
                             @endif
                         </nav>
                     </div>

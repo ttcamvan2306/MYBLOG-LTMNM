@@ -45,7 +45,7 @@ class CommentController extends Controller
     public function update(Request $request, Comment $comment): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user && ($user->id === $comment->user_id || $user->isAdmin()), 403);
+        abort_unless($user && $user->id === $comment->user_id, 403, 'Bạn chỉ có thể chỉnh sửa bình luận của chính mình.');
 
         $data = $request->validate([
             'content' => ['required', 'string', 'min:2', 'max:2000'],

@@ -144,35 +144,11 @@
                     </div>
                 </div>
 
-                {{-- Content Editor --}}
-                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
-                        <div>
-                            <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Trình soạn thảo nội dung</h2>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant">Chỉnh sửa nội dung bài viết và bấm Xem trước để kiểm tra hiển thị</p>
-                        </div>
-                        <div class="flex items-center gap-space-xs">
-                            <button id="tab-write" type="button" onclick="setEditorMode('write')" class="px-space-sm py-1 rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-medium">Soạn thảo</button>
-                            <button id="tab-preview" type="button" onclick="setEditorMode('preview')" class="px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors">Xem trước</button>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center flex-wrap gap-1 p-space-xs rounded-lg bg-surface-container-low">
-                        <button onclick="wrapEdit('<strong>','</strong>')" class="p-1.5 rounded hover:bg-surface-container text-on-surface" title="Đậm" type="button"><span class="material-symbols-outlined text-[20px]">format_bold</span></button>
-                        <button onclick="wrapEdit('<em>','</em>')" class="p-1.5 rounded hover:bg-surface-container text-on-surface" title="Nghiêng" type="button"><span class="material-symbols-outlined text-[20px]">format_italic</span></button>
-                        <button onclick="wrapEdit('\n<h2>','</h2>\n')" class="px-2 py-1 rounded hover:bg-surface-container font-bold text-xs text-on-surface" title="H2" type="button">H2</button>
-                        <button onclick="wrapEdit('\n<h3>','</h3>\n')" class="px-2 py-1 rounded hover:bg-surface-container font-semibold text-xs text-on-surface" title="H3" type="button">H3</button>
-                        <div class="w-px h-5 bg-outline-variant mx-1 self-center"></div>
-                        <button onclick="wrapEdit('\n<ul>\n  <li>','</li>\n</ul>\n')" class="p-1.5 rounded hover:bg-surface-container text-on-surface" title="Danh sách" type="button"><span class="material-symbols-outlined text-[20px]">format_list_bulleted</span></button>
-                        <button onclick="wrapEdit('\n<blockquote>','</blockquote>\n')" class="p-1.5 rounded hover:bg-surface-container text-on-surface" title="Trích dẫn" type="button"><span class="material-symbols-outlined text-[20px]">format_quote</span></button>
-                        <button onclick="wrapEdit('\n<pre><code>','</code></pre>\n')" class="p-1.5 rounded hover:bg-surface-container text-primary font-semibold" title="Khối mã" type="button"><span class="material-symbols-outlined text-[20px]">code</span></button>
-                        <div class="ml-auto text-outline font-label-sm text-label-sm pr-2" id="edit-word-stat"></div>
-                    </div>
-
-                    <textarea name="content" id="edit-body" required rows="16"
-                              class="w-full p-space-md rounded-xl bg-surface-container-low border-0 font-body-md text-body-md text-on-surface leading-relaxed focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary resize-y">{{ old('content', $post->content) }}</textarea>
-                    <div id="edit-preview" class="hidden prose-post p-space-lg rounded-xl bg-surface-bright min-h-[360px]"></div>
-                </div>
+                {{-- Content Editor (Chia theo từng phần có dấu + và nút Thêm ảnh) --}}
+                @include('posts.partials.section-builder', [
+                    'initialContent' => old('content', $post->content),
+                    'textareaId' => 'edit-body',
+                ])
 
                 {{-- Preset Tags Selector (at bottom) --}}
                 @php
@@ -269,14 +245,24 @@
 
 @push('scripts')
 <script>
-    function wrapEdit(before, after) {
-        const el = document.getElementById('edit-body');
-        if (!el) return;
-        const s = el.selectionStart, e = el.selectionEnd;
-        const sel = el.value.substring(s, e) || 'nội dung';
-        el.value = el.value.substring(0, s) + before + sel + after + el.value.substring(e);
-        el.focus();
+    function syncEditToTextarea() {
+        const wysiwyg = document.getElementById('edit-wysiwyg');
+        const hidden = document.getElementById('edit-body');
+        if (!wysiwyg || !hidden) return;
+        hidden.value = wysiwyg.innerHTML.trim();
         syncEditWords();
+    }
+
+    function execEditCmd(cmd, val = null) {
+        const wysiwyg = document.getElementById('edit-wysiwyg');
+        if (!wysiwyg) return;
+        wysiwyg.focus({ preventScroll: true });
+        document.execCommand(cmd, false, val);
+        syncEditToTextarea();
+    }
+
+    function execEditBlock(tag) {
+        execEditCmd('formatBlock', '<' + tag + '>');
     }
 
     function togglePresetTag(btn) {
@@ -307,12 +293,13 @@
     }
 
     function setEditorMode(mode) {
-        const area = document.getElementById('edit-body');
+        const area = document.getElementById('edit-wysiwyg');
         const prev = document.getElementById('edit-preview');
         const tw = document.getElementById('tab-write');
         const tp = document.getElementById('tab-preview');
+        syncEditToTextarea();
         if (mode === 'preview') {
-            prev.innerHTML = area.value;
+            prev.innerHTML = area.innerHTML;
             area.classList.add('hidden');
             prev.classList.remove('hidden');
             tp.className = 'px-space-sm py-1 rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-medium';
@@ -333,8 +320,9 @@
         const stat = document.getElementById('edit-word-stat');
         if (stat) stat.textContent = `${words} từ • ${mins} phút đọc`;
     }
-    document.getElementById('edit-body')?.addEventListener('input', syncEditWords);
-    syncEditWords();
+    document.getElementById('edit-wysiwyg')?.addEventListener('input', syncEditToTextarea);
+    document.getElementById('edit-wysiwyg')?.closest('form')?.addEventListener('submit', syncEditToTextarea);
+    syncEditToTextarea();
 
     document.getElementById('edit-cover-input')?.addEventListener('change', function () {
         if (!this.files?.[0]) return;

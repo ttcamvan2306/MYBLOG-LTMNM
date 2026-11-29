@@ -19,11 +19,9 @@
     <div class="flex flex-col">
         <div class="h-16 px-space-lg flex items-center justify-between">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-space-sm">
-                <div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm">
-                    <span class="material-symbols-outlined text-[20px]">edit_note</span>
-                </div>
+                <img src="{{ asset('images/logo.png') }}" alt="MyBlog" class="w-9 h-9 object-contain">
                 <div class="flex flex-col">
-                    <span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight leading-none">MyBlog</span>
+                    <span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight leading-none">My<span class="text-primary">Blog</span></span>
                 </div>
             </a>
         </div>

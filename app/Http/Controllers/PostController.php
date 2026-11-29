@@ -134,6 +134,33 @@ class PostController extends Controller
         return view('posts.create', compact('categories'));
     }
 
+    public function uploadEditorImage(Request $request): JsonResponse
+    {
+        $request->validate([
+            'image' => [
+                'required',
+                'file',
+                'max:10240',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (! Post::isAcceptableImage($value)) {
+                        $fail('Tệp tải lên phải là hình ảnh hợp lệ (JPG, PNG, WEBP, AVIF, GIF...).');
+                    }
+                },
+            ],
+        ], [
+            'image.required' => 'Vui lòng chọn một tệp hình ảnh.',
+            'image.max' => 'Kích thước ảnh tối đa 10MB.',
+        ]);
+
+        $file = $request->file('image');
+        $origName = pathinfo((string) $file->getClientOriginalName(), PATHINFO_FILENAME);
+        $path = Post::storePublicFile($file, 'posts', $origName ?: 'anh-bai-viet');
+
+        return response()->json([
+            'url' => asset('storage/'.ltrim($path, '/')),
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatePost($request);

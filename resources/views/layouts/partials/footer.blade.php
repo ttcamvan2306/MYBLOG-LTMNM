@@ -2,8 +2,9 @@
     <div class="max-w-7xl mx-auto px-gutter py-space-xl">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-space-lg mb-space-xl">
             <div class="space-y-space-sm md:col-span-1">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-space-xs font-headline-sm text-headline-sm text-primary font-bold">
-                    MyBlog
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-2 font-headline-sm text-headline-sm text-on-surface font-bold">
+                    <img src="{{ asset('images/logo.png') }}" alt="MyBlog" class="w-8 h-8 object-contain">
+                    <span>My<span class="text-primary">Blog</span></span>
                 </a>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">Nền tảng chia sẻ kiến thức công nghệ, kỹ năng lập trình và suy ngẫm học tập dành cho người Việt.</p>
             </div>

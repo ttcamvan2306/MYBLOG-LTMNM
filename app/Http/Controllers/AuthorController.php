@@ -33,9 +33,7 @@ class AuthorController extends Controller
             ->paginate(6)
             ->withQueryString();
 
-        $categories = Category::whereHas('posts', fn ($q) => $q->published()->where('user_id', $user->id))
-            ->orderBy('id')
-            ->get();
+        $categories = Category::orderBy('id')->get();
 
         $viewer = $request->user();
         $isFollowing = ($viewer && $viewer->id !== $user->id) ? $viewer->isFollowing($user) : false;

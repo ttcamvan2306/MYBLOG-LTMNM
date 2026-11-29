@@ -71,27 +71,11 @@
             </div>
         </div>
 
-        {{-- Content Editor --}}
-        <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
-            <div class="px-space-lg pt-space-md pb-2 flex items-center justify-between">
-                <label class="font-label-md text-label-md font-bold text-on-surface" for="admin-editor-body">Nội dung bài viết <span class="text-error">*</span></label>
-                <span class="font-label-sm text-label-sm text-outline" id="admin-word-stat"></span>
-            </div>
-            <div class="px-space-md py-2 bg-surface-container-low flex flex-wrap items-center gap-1">
-                <button onclick="adminWrap('<strong>','</strong>')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface hover:bg-surface-container-high" title="Đậm" type="button"><span class="material-symbols-outlined text-[18px]">format_bold</span></button>
-                <button onclick="adminWrap('<em>','</em>')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface hover:bg-surface-container-high" title="Nghiêng" type="button"><span class="material-symbols-outlined text-[18px]">format_italic</span></button>
-                <button onclick="adminWrap('\n<h2>','</h2>\n')" class="px-2 h-8 rounded font-bold text-xs text-on-surface hover:bg-surface-container-high" title="H2" type="button">H2</button>
-                <button onclick="adminWrap('\n<h3>','</h3>\n')" class="px-2 h-8 rounded font-semibold text-xs text-on-surface hover:bg-surface-container-high" title="H3" type="button">H3</button>
-                <button onclick="adminWrap('\n<ul>\n  <li>','</li>\n</ul>\n')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface hover:bg-surface-container-high" title="Danh sách" type="button"><span class="material-symbols-outlined text-[18px]">format_list_bulleted</span></button>
-                <button onclick="adminWrap('\n<blockquote>','</blockquote>\n')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface hover:bg-surface-container-high" title="Trích dẫn" type="button"><span class="material-symbols-outlined text-[18px]">format_quote</span></button>
-                <button onclick="adminWrap('\n<pre><code>','</code></pre>\n')" class="w-8 h-8 rounded flex items-center justify-center text-on-surface hover:bg-surface-container-high" title="Khối mã" type="button"><span class="material-symbols-outlined text-[18px]">code_blocks</span></button>
-            </div>
-            <div class="p-space-lg">
-                <textarea name="content" id="admin-editor-body" required rows="16"
-                          class="w-full bg-transparent border-0 font-body-md text-body-md text-on-surface leading-relaxed focus:ring-0 resize-y"
-                          placeholder="Nhập nội dung bài viết (hỗ trợ HTML cơ bản hoặc văn bản thuần)...">{{ old('content', $isEdit ? $post->content : '') }}</textarea>
-            </div>
-        </div>
+        {{-- Content Editor (Chia theo từng phần có dấu + và nút Thêm ảnh) --}}
+        @include('posts.partials.section-builder', [
+            'initialContent' => old('content', $isEdit ? $post->content : ''),
+            'textareaId' => 'admin-editor-body',
+        ])
 
         {{-- Tags (Preset tags at bottom) --}}
         @php
@@ -181,14 +165,21 @@
 
 @push('scripts')
 <script>
-    function adminWrap(before, after) {
-        const el = document.getElementById('admin-editor-body');
-        if (!el) return;
-        const s = el.selectionStart, e = el.selectionEnd;
-        const sel = el.value.substring(s, e) || 'nội dung';
-        el.value = el.value.substring(0, s) + before + sel + after + el.value.substring(e);
-        el.focus();
+    function syncAdminEditor() {
+        const w = document.getElementById('admin-wysiwyg');
+        const b = document.getElementById('admin-editor-body');
+        if (w && b) b.value = w.innerHTML.trim();
         syncAdminStats();
+    }
+    function adminExecCmd(cmd, val = null) {
+        const w = document.getElementById('admin-wysiwyg');
+        if (!w) return;
+        w.focus({ preventScroll: true });
+        document.execCommand(cmd, false, val);
+        syncAdminEditor();
+    }
+    function adminExecBlock(tag) {
+        adminExecCmd('formatBlock', '<' + tag + '>');
     }
     function syncAdminStats() {
         const t = document.getElementById('post-title');
@@ -203,8 +194,9 @@
         }
     }
     document.getElementById('post-title')?.addEventListener('input', syncAdminStats);
-    document.getElementById('admin-editor-body')?.addEventListener('input', syncAdminStats);
-    syncAdminStats();
+    document.getElementById('admin-wysiwyg')?.addEventListener('input', syncAdminEditor);
+    document.getElementById('admin-wysiwyg')?.closest('form')?.addEventListener('submit', syncAdminEditor);
+    syncAdminEditor();
 
     document.getElementById('admin-cover-input')?.addEventListener('change', function () {
         if (!this.files?.[0]) return;

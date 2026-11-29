@@ -13,6 +13,7 @@ class HtmlSanitizer
         'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's',
         'h2', 'h3', 'h4', 'ul', 'ol', 'li',
         'blockquote', 'pre', 'code', 'a', 'img', 'hr', 'span',
+        'figure', 'figcaption',
     ];
 
     private const ALLOWED_ATTRS = [
@@ -27,10 +28,28 @@ class HtmlSanitizer
             return '';
         }
 
-        if (! preg_match('/<(p|h[1-6]|div|ul|ol|blockquote|pre)\b/i', $raw)) {
-            $paragraphs = preg_split("/\r?\n\r?\n+/", $raw);
+        // Khôi phục các thẻ định dạng hợp lệ nếu trước đó bị escape thành &lt;strong&gt;...
+        $raw = preg_replace_callback(
+            '/&lt;(\/?(?:strong|b|em|i|u|s|h[2-4]|ul|ol|li|blockquote|pre|code|br|p|figure|figcaption))&gt;/i',
+            fn (array $m) => '<'.$m[1].'>',
+            $raw
+        ) ?? $raw;
+
+        if (! preg_match('/<(p|figure)\b/i', $raw)) {
+            $paragraphs = preg_split("/\r?\n\r?\n+/", $raw) ?: [$raw];
             $raw = collect($paragraphs)
-                ->map(fn ($p) => '<p>'.nl2br(e(trim($p)), false).'</p>')
+                ->map(function (string $p): string {
+                    $p = trim($p);
+                    if ($p === '') {
+                        return '';
+                    }
+                    if (preg_match('/^<(h[1-6]|ul|ol|blockquote|pre|div|hr|figure)\b/i', $p)) {
+                        return $p;
+                    }
+
+                    return '<p>'.nl2br($p, false).'</p>';
+                })
+                ->filter()
                 ->implode("\n");
         }
 
@@ -94,6 +113,7 @@ class HtmlSanitizer
             if ($text === '') {
                 continue;
             }
+            $cleanText = trim((string) preg_replace('/^\s*\d+[\.\)\-:]\s*/u', '', $text)) ?: $text;
             $index++;
             $id = 'muc-'.$index;
             $node->setAttribute('id', $id);
@@ -101,7 +121,7 @@ class HtmlSanitizer
             $node->setAttribute('class', trim($existing.' scroll-mt-24'));
             $toc[] = [
                 'id' => $id,
-                'text' => $text,
+                'text' => $cleanText,
                 'level' => $node->tagName === 'h2' ? 2 : 3,
             ];
         }

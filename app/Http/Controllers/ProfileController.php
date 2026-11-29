@@ -6,8 +6,6 @@ use App\Models\Post;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -43,16 +41,8 @@ class ProfileController extends Controller
         ]);
 
         if ($request->hasFile('avatar')) {
-            if ($user->avatar && ! str_starts_with($user->avatar, 'images/')) {
-                Storage::disk('public')->delete($user->avatar);
-            }
-            $file = $request->file('avatar');
-            $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
-            if (! in_array($ext, ['jpg', 'jpeg', 'jfif', 'png', 'gif', 'webp', 'avif', 'bmp', 'svg'], true)) {
-                $ext = 'jpg';
-            }
-            $filename = (Str::slug($data['name']) ?: 'user').'-'.$user->id.'-'.substr(md5((string) microtime(true)), 0, 5).'.'.$ext;
-            $data['avatar'] = $file->storeAs('avatars', $filename, 'public');
+            Post::deleteStoredCover($user->avatar);
+            $data['avatar'] = Post::storePublicFile($request->file('avatar'), 'avatars', $data['name'].'-'.$user->id);
         } else {
             unset($data['avatar']);
         }

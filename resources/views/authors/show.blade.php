@@ -24,20 +24,11 @@
                 <div class="flex flex-col md:flex-row gap-space-lg items-start md:items-center relative z-10">
                     <div class="relative shrink-0">
                         <x-avatar :user="$author" size="w-28 h-28 sm:w-32 sm:h-32" text="text-4xl" class="shadow-md ring-4 ring-surface-container" />
-                        @if ($author->isAdmin())
-                            <span class="absolute bottom-1 right-1 bg-tertiary text-on-tertiary p-1 rounded-full shadow-sm flex items-center justify-center" title="Quản trị viên">
-                                <span class="material-symbols-outlined text-[18px]">verified</span>
-                            </span>
-                        @endif
                     </div>
 
                     <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-space-sm mb-space-xs">
                             <h1 class="font-headline-lg text-headline-lg text-on-surface">{{ $author->name }}</h1>
-                            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">
-                                <span class="material-symbols-outlined text-[14px]">stars</span>
-                                {{ $author->role_label }}
-                            </span>
                             <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
                                 Tham gia {{ $author->created_at->format('m/Y') }}
                             </span>
@@ -107,18 +98,24 @@
             </div>
 
             @if ($categories->isNotEmpty())
-                <div class="flex items-center gap-space-xs overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-                    <a href="{{ route('authors.show', $author) }}"
-                       class="px-space-md py-1.5 rounded-full font-label-md text-label-md transition-colors whitespace-nowrap {{ ! $categorySlug ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high' }}">
-                        Tất cả
-                    </a>
-                    @foreach ($categories as $cat)
-                        <a href="{{ route('authors.show', [$author, 'category' => $cat->slug]) }}"
-                           class="px-space-md py-1.5 rounded-full font-label-md text-label-md transition-colors whitespace-nowrap {{ $categorySlug === $cat->slug ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high' }}">
-                            {{ $cat->name }}
+                <form method="GET" action="{{ route('authors.show', $author) }}" class="flex items-center gap-2">
+                    <div class="relative">
+                        <select name="category" onchange="this.form.submit()"
+                                class="appearance-none bg-surface-container-lowest border border-outline-variant/60 rounded-lg pl-3.5 pr-9 py-2 font-label-md text-label-md text-on-surface hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-sm">
+                            <option value="">Tất cả chuyên mục</option>
+                            @foreach ($categories as $cat)
+                                <option value="{{ $cat->slug }}" @selected($categorySlug === $cat->slug)>{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                        <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-outline pointer-events-none">expand_more</span>
+                    </div>
+                    @if ($categorySlug)
+                        <a href="{{ route('authors.show', $author) }}" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                            <span>Xóa lọc</span>
                         </a>
-                    @endforeach
-                </div>
+                    @endif
+                </form>
             @endif
         </div>
 

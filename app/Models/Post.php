@@ -77,34 +77,68 @@ class Post extends Model
         }
         $allowedExt = ['jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'gif', 'webp', 'avif', 'bmp', 'svg', 'heic', 'heif', 'tif', 'tiff', 'ico'];
         $clientExt = strtolower((string) $file->getClientOriginalExtension());
-        $guessedExt = strtolower((string) $file->guessExtension());
-        $mime = strtolower((string) $file->getMimeType());
         $clientMime = strtolower((string) $file->getClientMimeType());
+        $guessedExt = '';
+        $mime = '';
+        try {
+            $guessedExt = strtolower((string) $file->guessExtension());
+            $mime = strtolower((string) $file->getMimeType());
+        } catch (\Throwable) {
+            // Phòng trường hợp hosting tắt extension fileinfo
+        }
 
         return in_array($clientExt, $allowedExt, true)
-            || in_array($guessedExt, $allowedExt, true)
+            || ($guessedExt !== '' && in_array($guessedExt, $allowedExt, true))
             || str_starts_with($mime, 'image/')
             || str_starts_with($clientMime, 'image/');
+    }
+
+    /** Lưu tệp ảnh vào storage/app/public và đồng bộ sang public/storage (khi hosting không hỗ trợ symlink) */
+    public static function storePublicFile(\Illuminate\Http\UploadedFile $file, string $dir, string $nameHint = 'image'): string
+    {
+        $ext = strtolower($file->getClientOriginalExtension() ?: '');
+        if ($ext === '') {
+            try {
+                $ext = strtolower((string) $file->guessExtension());
+            } catch (\Throwable) {
+                $ext = 'jpg';
+            }
+        }
+        if (! in_array($ext, ['jpg', 'jpeg', 'jfif', 'png', 'gif', 'webp', 'avif', 'bmp', 'svg'], true)) {
+            $ext = 'jpg';
+        }
+        $base = Str::limit(Str::slug($nameHint) ?: 'image', 80, '');
+        $filename = $base.'-'.substr(md5((string) microtime(true)), 0, 6).'.'.$ext;
+        $relPath = $file->storeAs($dir, $filename, 'public');
+
+        // Nếu public/storage không phải symlink (ví dụ trên InfinityFree), copy trực tiếp ra public/storage/ để Apache phục vụ ảnh tĩnh ngay
+        $publicStorage = public_path('storage');
+        if (! is_link($publicStorage)) {
+            $destDir = $publicStorage.'/'.$dir;
+            if (! is_dir($destDir)) {
+                @mkdir($destDir, 0755, true);
+            }
+            @copy(storage_path('app/public/'.$relPath), $publicStorage.'/'.$relPath);
+        }
+
+        return $relPath;
     }
 
     /** Lưu ảnh bìa với tên file theo slug tiêu đề bài viết */
     public static function storeCoverFile(\Illuminate\Http\UploadedFile $file, string $title = 'bai-viet'): string
     {
-        $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
-        if (! in_array($ext, ['jpg', 'jpeg', 'jfif', 'png', 'gif', 'webp', 'avif', 'bmp', 'svg'], true)) {
-            $ext = 'jpg';
-        }
-        $base = Str::limit(Str::slug($title) ?: 'bai-viet', 80, '');
-        $filename = $base.'-'.substr(md5((string) microtime(true)), 0, 6).'.'.$ext;
-
-        return $file->storeAs('covers', $filename, 'public');
+        return self::storePublicFile($file, 'covers', $title);
     }
 
-    /** Xóa ảnh bìa cũ trong storage (bỏ qua ảnh mẫu trong public/images) */
+    /** Xóa ảnh cũ trong cả storage/app/public và public/storage */
     public static function deleteStoredCover(?string $path): void
     {
         if ($path && ! str_starts_with($path, 'images/')) {
             Storage::disk('public')->delete($path);
+            $publicCopy = public_path('storage/'.ltrim($path, '/'));
+            if (! is_link(public_path('storage')) && is_file($publicCopy)) {
+                @unlink($publicCopy);
+            }
         }
     }
 
@@ -203,7 +237,19 @@ class Post extends Model
             return null;
         }
 
-        return Str::startsWith($this->cover_image, 'images/') ? asset($this->cover_image) : Storage::url($this->cover_image);
+        $rel = ltrim($this->cover_image, '/');
+        if (Str::startsWith($rel, 'images/')) {
+            return asset($rel);
+        }
+
+        if (Str::endsWith($rel, '.avif')) {
+            $jpgRel = Str::replaceLast('.avif', '.jpg', $rel);
+            if (is_file(public_path('storage/'.$jpgRel)) || is_file(storage_path('app/public/'.$jpgRel))) {
+                $rel = $jpgRel;
+            }
+        }
+
+        return asset('storage/'.$rel);
     }
 
     public function getTagListAttribute(): array
@@ -218,7 +264,10 @@ class Post extends Model
 
     public function getExcerptTextAttribute(): string
     {
-        return $this->excerpt ?: Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $this->content))), 180);
+        $source = $this->excerpt ?: (string) $this->content;
+        $plain = strip_tags(html_entity_decode($source, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        return Str::limit(trim((string) preg_replace('/\s+/', ' ', $plain)), 180);
     }
 
     public function getStatusLabelAttribute(): string
