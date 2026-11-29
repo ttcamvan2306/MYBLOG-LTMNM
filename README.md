@@ -84,22 +84,22 @@ Tất cả tài khoản dưới đây dùng chung mật khẩu: **`password`**
 | Nhóm vai trò | Họ và tên | Email đăng nhập | Ghi chú |
 |---|---|---|---|
 | **Quản trị viên (Admin)** | Nguyễn Tuấn Anh | `admin@gmail.com` | Toàn quyền quản trị hệ thống |
-| **Tác giả viết bài** | Trần Bình | `binhtran@gmail.com` | Tác giả có bài viết đã đăng |
-| **Tác giả viết bài** | Lê Minh Châu | `chaule0110@gmail.com` | Tác giả có bài viết đã đăng |
-| **Tác giả viết bài** | Võ Thu Hà | `ha@myblog.test` | Tác giả có bài viết đã đăng |
-| **Tác giả viết bài** | Đặng Gia Bảo | `bao@myblog.test` | Tác giả có bài viết đã đăng |
-| **Độc giả** | Phạm Quốc Huy | `huypham1001@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Nguyễn Hoàng Nam | `namnguyen@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Trần Thị Mai Hương | `huongtran1211@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Lê Quang Vinh | `vinhle123.vn@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Phạm Ngọc Ánh | `anhananh@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Đỗ Minh Tuấn | `tuanminhdo2005@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Bùi Thanh Thảo | `thahthao11@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Hoàng Đức Trọng | `ductrong1708@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Vũ Khánh Linh | `khanhlinhxinhgei@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Ngô Gia Khiêm | `giakhiem012@gmail` | Đọc bài, bình luận, theo dõi |
-| **Độc giả** | Đinh Phương Thảo | `phuongthao@gmail.com` | Đọc bài, bình luận, theo dõi |
-| **Tài khoản bị khóa** | Hoàng Văn Spam | `spam@myblog.test` | Dùng để kiểm thử chặn đăng nhập |
+| **Độc giải** | Trần Bình | `binhtran@gmail.com` |Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Lê Minh Châu | `chaule0110@gmail.com` |  Xem hoặc đăng bài |
+| **Độc giả** | Võ Thu Hà | `ha@myblog.test` | Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Đặng Gia Bảo | `bao@myblog.test` | Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Phạm Quốc Huy | `huypham1001@gmail.com` |  Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi|
+| **Độc giả** | Nguyễn Hoàng Nam | `namnguyen@gmail.com` |Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi|
+| **Độc giả** | Trần Thị Mai Hương | `huongtran1211@gmail.com` | Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Lê Quang Vinh | `vinhle123.vn@gmail.com` |  Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Phạm Ngọc Ánh | `anhananh@gmail.com` |  Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Đỗ Minh Tuấn | `tuanminhdo2005@gmail.com` |  Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Bùi Thanh Thảo | `thahthao11@gmail.com` |  Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Hoàng Đức Trọng | `ductrong1708@gmail.com` |  Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Vũ Khánh Linh | `khanhlinhxinhgei@gmail.com` |  Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Ngô Gia Khiêm | `giakhiem012@gmail` |  Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Độc giả** | Đinh Phương Thảo | `phuongthao@gmail.com` |  Xem hoặc đăng bài, Đọc bài, bình luận, theo dõi |
+| **Tài khoản bị khóa** | Hoàng Văn Spam | `spam@myblog.test` |  Xem hoặc đăng bài, Dùng để kiểm thử chặn đăng nhập |
 
 ---
 
